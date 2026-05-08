@@ -508,10 +508,11 @@ body {
       <h3 class="section-label" style="margin-top:20px">Lesemodus</h3>
       <div class="mode-grid" style="grid-template-columns:1fr">
         <button class="mode-btn" onclick="startMode('lesen')" style="background:#fafaf8">
-          <span class="mode-name">📖 Lesemodus</span>
-          <span class="mode-desc">Frage lesen, Antwort aufdecken – ohne KI-Bewertung</span>
+          <span class="mode-name">📖 Alle Kategorien</span>
+          <span class="mode-desc">Alle Fragen der Reihe nach lesen – ohne KI-Bewertung</span>
         </button>
       </div>
+      <div class="cat-mode-grid" id="lesenCatGrid"></div>
     </div>
 
     <!-- LESEMODUS -->
@@ -789,6 +790,7 @@ function updateStats() {
   }).join('');
   // Also refresh category mode grid if it exists
   if (document.getElementById('catModeGrid')) buildCatModeGrid();
+  if (document.getElementById('lesenCatGrid')) buildLesenCatGrid();
 }
 
 // ==================== FILTER ====================
@@ -826,6 +828,18 @@ function buildCatModeGrid() {
   }).join('');
 }
 
+function buildLesenCatGrid() {
+  const grid = document.getElementById('lesenCatGrid');
+  if (!grid) return;
+  grid.innerHTML = CATS.map(cat => {
+    const qs = QUESTIONS.filter(q => q.section === cat);
+    return `<button class="cat-mode-btn" style="--cat:${CAT_COLORS[cat]}" onclick="startMode('lesen','${cat}')">
+      <span class="cat-mode-name">📖 ${cat}</span>
+      <span class="cat-mode-count">${qs.length} Fragen</span>
+    </button>`;
+  }).join('');
+}
+
 function startCatMode(cat) {
   currentMode = 'kategorie';
   // All questions in this category, sorted by number
@@ -843,9 +857,9 @@ function getFilteredQuestions() {
   return QUESTIONS.filter(q => activeFilters.has(q.section));
 }
 
-function startMode(mode) {
+function startMode(mode, cat) {
   currentMode = mode;
-  let pool = getFilteredQuestions();
+  let pool = cat ? QUESTIONS.filter(q => q.section === cat) : getFilteredQuestions();
 
   if (mode === 'spaced') {
     pool = pool.sort((a, b) => {
@@ -1429,6 +1443,7 @@ loadProgress();
 loadApiKey();
 updateStats();
 buildCatModeGrid();
+buildLesenCatGrid();
 renderNavGrid();
 </script>
 </body>
